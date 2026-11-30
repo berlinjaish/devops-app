@@ -39,7 +39,7 @@ pipeline {
     }
 
     stage('Security Scan - Filesystem') {
-      steps { sh 'trivy fs --no-progress --severity HIGH,CRITICAL --exit-code 0 .' }
+      steps { sh 'trivy fs --no-progress --severity HIGH,CRITICAL --exit-code 1 .' }
     }
 
     stage('Build Image') {
@@ -48,9 +48,9 @@ pipeline {
 
     stage('Security Scan - Image') {
       steps {
-        // change --exit-code to 1 later to FAIL the build on critical findings (quality gate)
+        // Fail the build on fixable critical vulnerabilities
         sh '''
-          trivy image --no-progress --severity CRITICAL --ignore-unfixed --exit-code 0 \
+          trivy image --no-progress --severity CRITICAL --ignore-unfixed --exit-code 1 \
             ${REGISTRY}/${ECR_REPO}:${IMAGE_TAG}
         '''
       }
