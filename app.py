@@ -4,12 +4,12 @@ from prometheus_client import Counter, generate_latest, CONTENT_TYPE_LATEST
 
 app = Flask(__name__)
 REQUESTS = Counter("app_requests_total", "Total requests", ["endpoint"])
-VERSION = os.getenv("APP_VERSION", "1.0.0")
+VERSION = os.getenv("APP_VERSION", "2.0.0")
 
 @app.route("/")
 def home():
     REQUESTS.labels(endpoint="/").inc()
-    return jsonify(message="Hello from the AWS CI/CD pipeline", version=VERSION)
+    return jsonify(message="Hello from the AWS CI/CD pipeline - Version 2", version=VERSION)
 
 @app.route("/health")
 def health():

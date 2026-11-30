@@ -24,6 +24,7 @@ pipeline {
           env.REGISTRY  = "${env.ACCOUNT_ID}.dkr.ecr.${env.AWS_REGION}.amazonaws.com"
           env.GIT_SHORT = sh(returnStdout: true, script: 'git rev-parse --short HEAD').trim()
           env.IMAGE_TAG = "${env.BUILD_NUMBER}-${env.GIT_SHORT}"
+          env.APP_VERSION = readFile("VERSION").trim()
           echo "Image: ${env.REGISTRY}/${env.ECR_REPO}:${env.IMAGE_TAG}"
         }
       }
@@ -75,6 +76,7 @@ pipeline {
             git clone https://${GIT_USER}:${GIT_TOKEN}@${GITOPS_REPO} gitops
             cd gitops
             sed -i "s|image: .*|image: ${REGISTRY}/${ECR_REPO}:${IMAGE_TAG}|" k8s/deployment.yaml
+            sed -i '/name: APP_VERSION/{n;s/value:.*/value: "'${APP_VERSION}'"/;}' k8s/deployment.yaml
             git config user.email "jenkins@devops.local"
             git config user.name "jenkins-ci"
             git add k8s/deployment.yaml
